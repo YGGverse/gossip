@@ -1208,7 +1208,7 @@ pub fn render_note_inside_framing(
             for annotation in note.annotations.iter() {
                 match app.notecache.try_update_and_get(&annotation.id) {
                     Some(note_ref) => {
-                        ui.add_space(app.theme.repost_space_above_separator_before(&render_data));
+                        ui.add_space(app.theme.repost_space_below_separator_before(&render_data));
                         ui.horizontal(|ui| {
                             ui.add_space(annotation_separator_offset);
                             ui.vertical(|ui| {
