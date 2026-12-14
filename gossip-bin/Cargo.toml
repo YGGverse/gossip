@@ -36,7 +36,7 @@ memoize = "0.6"
 nostr-types = { workspace = true }
 paste = { workspace = true }
 qrcode = "0.15"
-resvg = "0.50"
+resvg = "0.51"
 rpassword = "7.3"
 sdl2 = { version = "0.37", features = ["bundled"], optional = true }
 serde = { workspace = true }
@@ -48,7 +48,7 @@ tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { version = "0.3", features = [ "std", "env-filter", "registry", "fmt" ] }
 url = { workspace = true }
-usvg = "0.50"
+usvg = "0.51"
 zeroize = { workspace = true }
 indexmap = { version = "2.14" }
 mime_guess = "2.0.5"

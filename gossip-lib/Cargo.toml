@@ -76,7 +76,7 @@ paste = { workspace = true }
 rand = "0.10"
 regex = "1.10"
 reqwest = { version = "0.13", default-features=false, features = ["brotli", "deflate", "gzip", "json", "stream", "socks"] }
-resvg = "0.50"
+resvg = "0.51"
 rhai = { version = "1.19", features = [ "std", "sync" ]}
 sdl2 = { version = "0.37", features = ["bundled"], optional = true }
 serde = { workspace = true }
@@ -91,7 +91,7 @@ tracing = { workspace = true }
 tokio-tungstenite = { version = "0.30", default-features = false, features = [ "connect", "handshake" ] }
 tungstenite = { version = "0.30", default-features = false }
 url = { workspace = true }
-usvg = "0.50"
+usvg = "0.51"
 watcher = { git = "https://github.com/mikedilger/watcher", rev = "a4e7e70c396bca4630aa0ba0a15d54ea103cb0e9" }
 zeroize = { workspace = true }
 identicon-rs = { version = "7.2", features = ["png"] }
