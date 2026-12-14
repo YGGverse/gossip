@@ -8,7 +8,10 @@ repository = "https://github.com/yggverse/gossip"
 edition = "2021"
 
 [features]
-default = ["rustls-tls-native"]
+default = ["rustls-tls-native", "aws-lc-rs"]
+
+ring = ["tokio-rustls?/ring"]
+aws-lc-rs = ["tokio-rustls?/aws-lc-rs"]
 
 # Include font for Chinese, Japanese and Korean characters
 lang-cjk = []
@@ -101,7 +104,7 @@ indexmap = "2.14"
 tokio-socks = "0.5"
 tokio-native-tls = { version = "0.3", optional = true }
 
-tokio-rustls = { version = "0.26", optional = true, features = ["ring"] }
+tokio-rustls = { version = "0.26", default-features = false, optional = true }
 rustls-pki-types = { version = "1.14", optional = true }
 rustls-native-certs = { version = "0.8", optional = true }
 webpki-roots = { version = "1.0", optional = true }

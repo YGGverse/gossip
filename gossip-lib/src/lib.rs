@@ -221,6 +221,20 @@ impl std::convert::TryFrom<u8> for RunState {
 pub async fn init(rapid: bool, command_mode: bool) -> Result<(), Error> {
     use std::sync::atomic::Ordering;
 
+    // Both ring and aws-lc-rs are compiled in; pick ring so TLS setup can't panic
+    // https://github.com/YGGverse/gossip/pull/9
+    #[cfg(all(
+        any(feature = "rustls-tls", feature = "rustls-tls-native"),
+        feature = "ring"
+    ))]
+    let _ = tokio_rustls::rustls::crypto::ring::default_provider().install_default();
+    #[cfg(all(
+        any(feature = "rustls-tls", feature = "rustls-tls-native"),
+        feature = "aws-lc-rs",
+        not(feature = "ring")
+    ))]
+    let _ = tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().install_default();
+
     // Initialize storage
     if !command_mode {
         // Ignore compaction errors

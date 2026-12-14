@@ -319,8 +319,9 @@ impl Minion {
                 )
             };
 
-            let connect_future =
-                tokio::time::timeout(std::time::Duration::new(connect_timeout_secs, 0), async {
+            let connect_future = tokio::time::timeout(
+                std::time::Duration::new(connect_timeout_secs, 0),
+                async {
                     use tokio_tungstenite::tungstenite::Error;
 
                     let maybe_tls_stream = if is_tls {
@@ -364,7 +365,17 @@ impl Minion {
                                 tokio_rustls::TlsConnector::from(std::sync::Arc::new(
                                     tokio_rustls::rustls::ClientConfig::builder_with_provider(
                                         std::sync::Arc::new(
+                                            #[cfg(all(
+                                                any(feature = "rustls-tls", feature = "rustls-tls-native"),
+                                                feature = "ring"
+                                            ))]
                                             tokio_rustls::rustls::crypto::ring::default_provider(),
+                                            #[cfg(all(
+                                                any(feature = "rustls-tls", feature = "rustls-tls-native"),
+                                                feature = "aws-lc-rs",
+                                                not(feature = "ring")
+                                            ))]
+                                            tokio_rustls::rustls::crypto::aws_lc_rs::default_provider(),
                                         ),
                                     )
                                     .with_safe_default_protocol_versions()
@@ -394,7 +405,8 @@ impl Minion {
                     .await?;
 
                     Ok::<_, Error>((ws_stream, response))
-                });
+                },
+            );
 
             let websocket_stream;
             let response;
