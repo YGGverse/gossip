@@ -227,13 +227,17 @@ pub async fn init(rapid: bool, command_mode: bool) -> Result<(), Error> {
         any(feature = "rustls-tls", feature = "rustls-tls-native"),
         feature = "ring"
     ))]
-    let _ = tokio_rustls::rustls::crypto::ring::default_provider().install_default();
+    if let Err(cp) = tokio_rustls::rustls::crypto::ring::default_provider().install_default() {
+        panic!("Ring init error: already installed: {cp:?}")
+    }
     #[cfg(all(
         any(feature = "rustls-tls", feature = "rustls-tls-native"),
         feature = "aws-lc-rs",
         not(feature = "ring")
     ))]
-    let _ = tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().install_default();
+    if let Err(cp) = tokio_rustls::rustls::crypto::aws_lc_rs::default_provider().install_default() {
+        panic!("AWS-LC init error: already installed: {cp:?}")
+    }
 
     // Initialize storage
     if !command_mode {
