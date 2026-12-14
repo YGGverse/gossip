@@ -619,6 +619,23 @@ impl Drop for GossipUi {
 
 impl GossipUi {
     fn new(cctx: &eframe::CreationContext<'_>) -> Self {
+        fn texture_handle(
+            cctx: &eframe::CreationContext<'_>,
+            id: &str,
+            bytes: &[u8],
+        ) -> TextureHandle {
+            let image = image::load_from_memory(bytes).unwrap();
+            let size = [image.width() as _, image.height() as _];
+            let image_buffer = image.to_rgba8();
+            let pixels = image_buffer.as_flat_samples();
+            cctx.egui_ctx.load_texture(
+                id,
+                ImageData::Color(
+                    ColorImage::from_rgba_unmultiplied(size, pixels.as_slice()).into(),
+                ),
+                TextureOptions::default(), // magnification, minification
+            )
+        }
         {
             cctx.egui_ctx.tessellation_options_mut(|to| {
                 // Less feathering
@@ -653,35 +670,14 @@ impl GossipUi {
         // load Assets, but load again when DPI changes
         let assets = Assets::init(&cctx.egui_ctx);
 
-        let icon_texture_handle = {
-            let bytes = include_bytes!("../../../logo/gossip.png");
-            let image = image::load_from_memory(bytes).unwrap();
-            let size = [image.width() as _, image.height() as _];
-            let image_buffer = image.to_rgba8();
-            let pixels = image_buffer.as_flat_samples();
-            cctx.egui_ctx.load_texture(
-                "icon",
-                ImageData::Color(
-                    ColorImage::from_rgba_unmultiplied(size, pixels.as_slice()).into(),
-                ),
-                TextureOptions::default(), // magnification, minification
-            )
-        };
+        let icon_texture_handle =
+            texture_handle(cctx, "icon", include_bytes!("../../../logo/gossip.png"));
 
-        let placeholder_avatar_texture_handle = {
-            let bytes = include_bytes!("../../../assets/placeholder_avatar.png");
-            let image = image::load_from_memory(bytes).unwrap();
-            let size = [image.width() as _, image.height() as _];
-            let image_buffer = image.to_rgba8();
-            let pixels = image_buffer.as_flat_samples();
-            cctx.egui_ctx.load_texture(
-                "placeholder_avatar",
-                ImageData::Color(
-                    ColorImage::from_rgba_unmultiplied(size, pixels.as_slice()).into(),
-                ),
-                TextureOptions::default(), // magnification, minification
-            )
-        };
+        let placeholder_avatar_texture_handle = texture_handle(
+            cctx,
+            "placeholder_avatar",
+            include_bytes!("../../../assets/placeholder_avatar.png"),
+        );
 
         #[cfg(feature = "video-ffmpeg")]
         let audio_device = {

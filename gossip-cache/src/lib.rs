@@ -177,7 +177,7 @@ pub struct NoteData {
     pub deletions: Vec<String>,
 
     /// Annotations by the author
-    pub annotations: Vec<(Unixtime, String)>,
+    pub annotations: Vec<Event>,
 
     /// Do we consider this note as being a repost of another?
     pub repost: Option<RepostType>,

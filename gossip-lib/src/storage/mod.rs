@@ -2279,17 +2279,20 @@ impl Storage {
     }
 
     /// Get annotations for an event
-    pub fn get_annotations(&self, event: &Event) -> Result<Vec<(Unixtime, String)>, Error> {
-        let mut annotations: Vec<(Unixtime, String)> = Vec::new();
+    pub fn get_annotations(&self, event: &Event) -> Result<Vec<Event>, Error> {
+        let find_relationships_by_id = self.find_relationships_by_id(event.id)?;
+
+        let mut annotations = Vec::with_capacity(find_relationships_by_id.len());
+
         for (other_id, rel) in self.find_relationships_by_id(event.id)? {
             if rel == RelationshipById::Annotates {
-                if let Some(event) = self.read_event(other_id)? {
-                    annotations.push((event.created_at, event.content));
+                if let Some(note) = self.read_event(other_id)? {
+                    annotations.push(note);
                 }
             }
         }
 
-        annotations.sort_by(|a, b| a.0.cmp(&b.0).then(a.1.cmp(&b.1)));
+        annotations.sort_by_key(|note| note.created_at);
 
         Ok(annotations)
     }

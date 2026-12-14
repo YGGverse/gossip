@@ -143,6 +143,7 @@ pub fn render_note(
                                 note_ref.clone(),
                                 &render_data,
                                 &None,
+                                false,
                             );
                         });
                     })
@@ -255,7 +256,14 @@ pub fn render_dm_note(app: &mut GossipUi, ui: &mut Ui, feed_note_params: FeedNot
                     .shadow(app.theme.feed_frame_shadow(&render_data))
                     .stroke(app.theme.feed_frame_stroke(&render_data))
                     .show(ui, |ui| {
-                        render_note_inside_framing(app, ui, note_ref.clone(), &render_data, &None);
+                        render_note_inside_framing(
+                            app,
+                            ui,
+                            note_ref.clone(),
+                            &render_data,
+                            &None,
+                            false,
+                        );
                     });
 
             if !viewed && inner_response.response.hovered() && !app.is_scrolling() {
@@ -272,6 +280,7 @@ pub fn render_note_inside_framing(
     note_ref: Rc<RefCell<NoteData>>,
     render_data: &NoteRenderData,
     parent_repost: &Option<RepostType>,
+    is_annotation: bool,
 ) {
     struct EncryptionIndicator {
         pub color: egui::Color32,
@@ -290,13 +299,15 @@ pub fn render_note_inside_framing(
     let is_dm_feed = matches!(app.page, Page::Feed(FeedKind::DmChat(_)));
 
     // Load avatar texture
-    let avatar = if note.muted() {
+    let avatar = if is_annotation {
+        None
+    } else if note.muted() {
         // no avatars for muted people
-        app.placeholder_avatar.clone()
+        Some(app.placeholder_avatar.clone())
     } else if let Some(avatar) = app.try_get_avatar(ui.ctx(), &note.author.pubkey) {
-        avatar
+        Some(avatar)
     } else {
-        app.placeholder_avatar.clone()
+        Some(app.placeholder_avatar.clone())
     };
 
     let inner_margin = app.theme.feed_frame_inner_margin(render_data);
@@ -330,6 +341,9 @@ pub fn render_note_inside_framing(
             Some(_) => (AvatarSize::Feed, 0, AVATAR_SIZE as i8 + inner_margin.left),
         }
     };
+
+    // allocate horisontal margin for events without avatar
+    let annotation_separator_offset = avatar_size.x();
 
     let hide_footer = if render_data.hide_footer {
         true
@@ -406,15 +420,22 @@ pub fn render_note_inside_framing(
         let header_response = ui.with_layout(Layout::left_to_right(Align::TOP), |ui| {
             ui.add_space(avatar_margin_left as f32);
 
-            // render avatar
-            if is_dm_feed {
-                if widgets::paint_avatar_only(ui, &avatar, avatar_size.get_size()).clicked() {
-                    app.set_page(ui.ctx(), Page::Person(note.author.pubkey));
-                };
-            } else {
-                if widgets::paint_avatar(ui, &note.author, &avatar, avatar_size).clicked() {
-                    app.set_page(ui.ctx(), Page::Person(note.author.pubkey));
-                };
+            match avatar {
+                Some(a) => {
+                    if is_dm_feed {
+                        if widgets::paint_avatar_only(ui, &a, avatar_size.get_size()).clicked() {
+                            app.set_page(ui.ctx(), Page::Person(note.author.pubkey));
+                        };
+                    } else {
+                        if widgets::paint_avatar(ui, &note.author, &a, avatar_size).clicked() {
+                            app.set_page(ui.ctx(), Page::Person(note.author.pubkey));
+                        };
+                    }
+                }
+                None => {
+                    // annotation
+                    ui.allocate_space(egui::vec2(avatar_size.x(), avatar_size.y()));
+                }
             }
 
             ui.add_space(avatar_margin_left as f32);
@@ -677,26 +698,6 @@ pub fn render_note_inside_framing(
                 content_inner_margin,
                 content_outer_margin,
             );
-
-            // annotations
-            for (created_at, content) in note.annotations.iter() {
-                ui.label(
-                    RichText::new(crate::date_ago::date_ago(*created_at))
-                        .italics()
-                        .weak(),
-                )
-                .on_hover_ui(|ui| {
-                    if let Ok(stamp) = time::OffsetDateTime::from_unix_timestamp(created_at.0) {
-                        if let Ok(formatted) =
-                            stamp.format(&time::format_description::well_known::Rfc2822)
-                        {
-                            ui.label(formatted);
-                        }
-                    }
-                });
-
-                ui.label(format!("EDIT: {}", content));
-            }
 
             // deleted?
             for delete_reason in &note.deletions {
@@ -1202,6 +1203,48 @@ pub fn render_note_inside_framing(
                     });
                 }
             }
+
+            // annotations
+            let render_data = NoteRenderData {
+                height: 0.0,
+                is_comment_mention: false,
+                is_new: false,
+                is_thread: true,
+                is_main_event: false,
+                can_load_thread: false,
+                thread_position: 0, // @TODO
+                hide_footer: false,
+                hide_nameline: true,
+            };
+            for annotation in note.annotations.iter() {
+                match app.notecache.try_update_and_get(&annotation.id) {
+                    Some(note_ref) => {
+                        ui.add_space(app.theme.repost_space_above_separator_before(&render_data));
+                        ui.horizontal(|ui| {
+                            ui.add_space(annotation_separator_offset);
+                            ui.vertical(|ui| {
+                                thin_separator(
+                                    ui,
+                                    app.theme.repost_separator_before_stroke(&render_data),
+                                );
+                            });
+                        });
+                        ui.add_space(app.theme.repost_space_below_separator_before(&render_data));
+                        render_note_inside_framing(
+                            app,
+                            ui,
+                            note_ref.clone(),
+                            &render_data,
+                            &None,
+                            true,
+                        );
+                    }
+                    None => tracing::warn!(
+                        "Could not update_and_get annotation event ID `{}`",
+                        annotation.id.as_hex_string()
+                    ),
+                }
+            }
         }
     });
 }
@@ -1431,6 +1474,7 @@ fn render_repost(
                             repost_ref.clone(),
                             &render_data,
                             parent_repost,
+                            false,
                         );
 
                         let bottom = ui.next_widget_position();
