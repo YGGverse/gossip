@@ -109,14 +109,13 @@ pub fn render_note(
 
             let render_data = NoteRenderData {
                 height,
-                is_comment_mention: false,
                 is_new,
                 is_thread: threaded,
                 is_main_event,
                 can_load_thread: !is_main_event,
                 thread_position: indent as i32,
                 hide_footer: as_reply_to,
-                hide_nameline: false,
+                ..NoteRenderData::default()
             };
 
             let top = ui.next_widget_position();
@@ -239,15 +238,11 @@ pub fn render_dm_note(app: &mut GossipUi, ui: &mut Ui, feed_note_params: FeedNot
             let is_new = read_setting!(highlight_unread_events) && !viewed;
 
             let render_data = NoteRenderData {
-                height: 0.0,
-                is_comment_mention: false,
                 is_new,
                 is_thread: threaded,
-                is_main_event: false,
-                can_load_thread: false,
                 thread_position: indent as i32,
-                hide_footer: false,
                 hide_nameline: true,
+                ..NoteRenderData::default()
             };
 
             let inner_response =
@@ -1206,15 +1201,9 @@ pub fn render_note_inside_framing(
 
             // annotations
             let render_data = NoteRenderData {
-                height: 0.0,
-                is_comment_mention: false,
-                is_new: false,
-                is_thread: true,
-                is_main_event: false,
-                can_load_thread: false,
-                thread_position: 0, // @TODO
-                hide_footer: false,
                 hide_nameline: true,
+                is_thread: true,
+                ..NoteRenderData::default()
             };
             for annotation in note.annotations.iter() {
                 match app.notecache.try_update_and_get(&annotation.id) {
@@ -1419,16 +1408,9 @@ fn render_repost(
 ) {
     if let Ok(repost_data) = repost_ref.try_borrow() {
         let render_data = NoteRenderData {
-            // the full note height differs from the reposted height anyways
-            height: 0.0,
             is_comment_mention: *parent_repost == Some(RepostType::CommentMention),
-            is_new: false,
-            is_main_event: false,
             can_load_thread: true, // TODO refine this choice
-            is_thread: false,
-            thread_position: 0,
-            hide_footer: false,
-            hide_nameline: false,
+            ..NoteRenderData::default()
         };
 
         let row_height = ui.cursor().height();
