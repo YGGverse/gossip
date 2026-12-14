@@ -256,7 +256,7 @@ pub(crate) fn load_image_bytes(
         image.into_rgba8()
     } else {
         let opt = usvg::Options::default();
-        let rtree = usvg::Tree::from_data(image_bytes, &opt)?;
+        let rtree = usvg::Tree::from_data(image_bytes, &opt, &usvg::Resolvers::default())?;
         let pixmap_size = rtree.size().to_int_size();
         let [w, h] = if force_resize
             || pixmap_size.width() > max_image_side

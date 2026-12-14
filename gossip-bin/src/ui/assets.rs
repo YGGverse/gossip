@@ -10,6 +10,8 @@ pub struct Assets {
 
 impl Assets {
     pub fn init(ctx: &Context) -> Self {
+        let usvg_resolvers = usvg::Resolvers::default();
+
         // how to load an svg
         let ppt = ctx.pixels_per_point();
         let dpi = ppt * 72.0;
@@ -19,7 +21,7 @@ impl Assets {
                 dpi,
                 ..Default::default()
             };
-            let rtree = usvg::Tree::from_data(bytes, &opt).unwrap();
+            let rtree = usvg::Tree::from_data(bytes, &opt, &usvg_resolvers).unwrap();
             let [w, h] = [
                 (rtree.size().width() * ppt * SVG_OVERSAMPLE) as u32,
                 (rtree.size().height() * ppt * SVG_OVERSAMPLE) as u32,
@@ -40,7 +42,7 @@ impl Assets {
                 dpi,
                 ..Default::default()
             };
-            let rtree = usvg::Tree::from_data(bytes, &opt).unwrap();
+            let rtree = usvg::Tree::from_data(bytes, &opt, &usvg_resolvers).unwrap();
             let [w, h] = [
                 (rtree.size().width() * ppt * SVG_OVERSAMPLE) as u32,
                 (rtree.size().height() * ppt * SVG_OVERSAMPLE) as u32,
