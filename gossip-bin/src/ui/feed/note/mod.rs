@@ -141,7 +141,7 @@ pub fn render_note(
                                 ui,
                                 note_ref.clone(),
                                 &render_data,
-                                &None,
+                                None,
                                 false,
                             );
                         });
@@ -256,7 +256,7 @@ pub fn render_dm_note(app: &mut GossipUi, ui: &mut Ui, feed_note_params: FeedNot
                             ui,
                             note_ref.clone(),
                             &render_data,
-                            &None,
+                            None,
                             false,
                         );
                     });
@@ -274,7 +274,7 @@ pub fn render_note_inside_framing(
     ui: &mut Ui,
     note_ref: Rc<RefCell<NoteData>>,
     render_data: &NoteRenderData,
-    parent_repost: &Option<RepostType>,
+    parent_repost: Option<&RepostType>,
     is_annotation: bool,
 ) {
     struct EncryptionIndicator {
@@ -336,9 +336,6 @@ pub fn render_note_inside_framing(
             Some(_) => (AvatarSize::Feed, 0, AVATAR_SIZE as i8 + inner_margin.left),
         }
     };
-
-    // allocate horisontal margin for events without avatar
-    let annotation_separator_offset = avatar_size.x();
 
     let hide_footer = if render_data.hide_footer {
         true
@@ -1200,31 +1197,32 @@ pub fn render_note_inside_framing(
             }
 
             // annotations
-            let render_data = NoteRenderData {
-                hide_nameline: true,
-                is_thread: true,
-                ..NoteRenderData::default()
-            };
             for annotation in note.annotations.iter() {
+                let render_data = NoteRenderData {
+                    hide_nameline: true,
+                    ..NoteRenderData::default()
+                };
+                let annotation_separator_margin =
+                    app.theme.repost_space_below_separator_before(&render_data) / 2.0;
                 match app.notecache.try_update_and_get(&annotation.id) {
                     Some(note_ref) => {
-                        ui.add_space(app.theme.repost_space_below_separator_before(&render_data));
+                        ui.add_space(annotation_separator_margin);
                         ui.horizontal(|ui| {
-                            ui.add_space(annotation_separator_offset);
+                            ui.add_space((AVATAR_SIZE as i8 + inner_margin.left) as f32); // @TODO oO
                             ui.vertical(|ui| {
                                 thin_separator(
                                     ui,
                                     app.theme.repost_separator_before_stroke(&render_data),
-                                );
+                                )
                             });
                         });
-                        ui.add_space(app.theme.repost_space_below_separator_before(&render_data));
+                        ui.add_space(annotation_separator_margin);
                         render_note_inside_framing(
                             app,
                             ui,
                             note_ref.clone(),
                             &render_data,
-                            &None,
+                            None,
                             true,
                         );
                     }
@@ -1455,7 +1453,7 @@ fn render_repost(
                             ui,
                             repost_ref.clone(),
                             &render_data,
-                            parent_repost,
+                            parent_repost.as_ref(),
                             false,
                         );
 

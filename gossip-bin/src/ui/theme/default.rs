@@ -905,18 +905,17 @@ impl ThemeDef for DefaultTheme {
 
     fn repost_inner_margin(post: &NoteRenderData) -> Margin {
         Margin {
-            left: 0,
-            top: if post.is_comment_mention { 14 } else { 0 },
-            right: 10,
             bottom: if post.is_comment_mention { 7 } else { 0 },
+            left: 10,
+            right: if post.is_comment_mention { 14 } else { 0 },
+            top: if post.is_comment_mention { 14 } else { 0 },
         }
     }
     fn repost_outer_margin(post: &NoteRenderData) -> Margin {
         Margin {
-            left: 0,
             top: if post.is_comment_mention { 10 } else { 4 },
-            right: -10,
             bottom: if post.is_comment_mention { 10 } else { 0 },
+            ..Margin::default()
         }
     }
     fn repost_rounding(post: &NoteRenderData) -> CornerRadius {
