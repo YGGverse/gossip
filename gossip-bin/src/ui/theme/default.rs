@@ -907,7 +907,7 @@ impl ThemeDef for DefaultTheme {
         Margin {
             bottom: if post.is_comment_mention { 7 } else { 0 },
             left: 10,
-            right: if post.is_comment_mention { 14 } else { 0 },
+            right: if post.is_comment_mention { 10 } else { 0 },
             top: if post.is_comment_mention { 14 } else { 0 },
         }
     }
